@@ -4,7 +4,6 @@
 @using Microsoft.Extensions.Options
 @using RadioBrowser.Models
 @using PCRadio.Extensions
-@using _regular = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
 @using PCRadio.Services.Interfaces
 @implements IAsyncDisposable
 @inject IRadioBrowserService radioBrowserService
@@ -61,7 +60,7 @@
         <div class="search-toolbar-button">
             <FluentButton Disabled="@ButtonDisabled" OnClick="PerformSearch" Title="@localizer["SearchButton"]"
                           AriaLabel="@localizer["SearchButton"]">
-                <FluentIcon Value="@(new _regular.Size20.Search())" Color="Color.Primary" Style="margin-top: 5px;" />
+                <FluentIcon Value="@(new RegularIcons.Size20.Search())" Color="Color.Primary" Style="margin-top: 5px;" />
             </FluentButton>
         </div>
     </div>

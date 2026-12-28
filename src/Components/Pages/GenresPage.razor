@@ -3,7 +3,6 @@
 @using PCRadio.DataAccess.Interfaces
 @using PCRadio.DataAccess.Models
 @using PCRadio.Services.Interfaces
-@using _regular = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
 @inject IStringLocalizer<GenresPage> localizer
 @inject IGenres genres
 @inject IAppStateService appStateService
@@ -21,7 +20,7 @@
                     @if (genre.SubGenres is { Count: > 0 } subGenres)
                     {
                         <FluentButton Id="@($"genre-subgenres-{genre.Id}")" Class="genre-subgenres-button"
-                                      Appearance="ButtonAppearance.Transparent" IconStart="@(new _regular.Size20.TagMultiple())"
+                                      Appearance="ButtonAppearance.Transparent" IconStart="@(new RegularIcons.Size20.TagMultiple())"
                                       Title="@($"{localizer["SubGenres"]} ({subGenres.Count})")"
                                       aria-label="@($"{localizer["SubGenres"]} ({subGenres.Count})")"
                                       OnClick="@(() => ToggleSubGenrePopover(genre.Id))" />

@@ -6,7 +6,6 @@
 @using PCRadio.DataAccess.Models
 @using PCRadio.DataAccess.Interfaces
 @using Microsoft.FluentUI.AspNetCore.Components
-@using _regular = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
 @using System.Linq
 @inject IStringLocalizer<History> localizer
 @inject IOptions<AppSettings> options
@@ -28,7 +27,7 @@ else
                             Format="yyyy-MM-dd HH:mm:ss">
                 <HeaderCellTitleTemplate>
                     <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center">
-                        <FluentIcon Icon="_regular.Size16.Clock" />
+                        <FluentIcon Icon="RegularIcons.Size16.Clock" />
                         @context.Title
                     </FluentStack>
                 </HeaderCellTitleTemplate>
@@ -36,7 +35,7 @@ else
             <PropertyColumn Property="@(p => p.StationName)" Title="@localizer["Station"]" width="180px">
                 <HeaderCellTitleTemplate>
                     <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center">
-                        <FluentIcon Icon="_regular.Size16.Location" />
+                        <FluentIcon Icon="RegularIcons.Size16.Location" />
                         @context.Title
                     </FluentStack>
                 </HeaderCellTitleTemplate>
@@ -44,7 +43,7 @@ else
             <TemplateColumn Title="@localizer["Track"]">
                 <HeaderCellTitleTemplate>
                     <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center">
-                        <FluentIcon Icon="_regular.Size16.Video" />
+                        <FluentIcon Icon="RegularIcons.Size16.Video" />
                         @context.Title
                     </FluentStack>
                 </HeaderCellTitleTemplate>

@@ -1,0 +1,12 @@
+@using PCRadio.Services.Interfaces
+@inject ILinkOpeningService linkOpeningService
+
+<FluentStack Orientation="Orientation.Horizontal" HorizontalAlignment="HorizontalAlignment.Left"
+             VerticalAlignment="VerticalAlignment.Center">
+    <img src="favicon.ico" style="height: 40px;" />
+    <FluentLink Appearance="LinkAppearance.Default" Class="appName"
+                title="@($"{AppSettings.APPLICATION_NAME} v{typeof(AppSettings).Assembly.GetName().Version}")"
+                OnClick="@(() => linkOpeningService.OpenUrl("https://pcradio.app"))">
+        @AppSettings.APPLICATION_NAME
+    </FluentLink>
+</FluentStack>

@@ -158,9 +158,13 @@ public class Program
                 logger.LogInformation("Database already initialized and up to date");
             }
 
+            int minWidth = 800;
+            int minHeight = 600;
+
             // Customize window
             app.MainWindow
-                .SetSize(new Size(900, 600))
+                .SetSize(new Size(minWidth, minHeight))
+                .SetMinSize(minWidth, minHeight)
                 .SetIconFile("wwwroot/favicon.ico")
                 .SetTitle(AppSettings.APPLICATION_NAME);
 

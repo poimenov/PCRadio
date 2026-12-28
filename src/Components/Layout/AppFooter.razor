@@ -1,0 +1,56 @@
+@using Microsoft.Extensions.Localization
+@using PCRadio.Services.Interfaces
+@implements IAsyncDisposable
+@inject ILinkOpeningService linkOpeningService
+@inject IStringLocalizer<MainLayout> localizer
+@inject IAppStateService appStateService
+
+<FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center">
+    <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="16px">
+        <FluentLink Appearance="LinkAppearance.Default" title="https://www.tryphotino.io"
+                    IconEnd="@(new RegularIcons.Size16.ArrowExit())"
+                    OnClick="@(() => linkOpeningService.OpenUrl("https://www.tryphotino.io"))">@localizer["Photino"]
+        </FluentLink>
+        <FluentLink Appearance="LinkAppearance.Default" title="https://learn.microsoft.com/en-us/aspnet/core/blazor"
+                    IconEnd="@(new RegularIcons.Size16.ArrowExit())"
+                    OnClick="@(() => linkOpeningService.OpenUrl("https://learn.microsoft.com/en-us/aspnet/core/blazor"))">
+            @localizer["Blazor"]
+        </FluentLink>
+    </FluentStack>
+    <FluentSpacer />
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalAlignment="HorizontalAlignment.Right"
+                 VerticalAlignment="VerticalAlignment.Center" HorizontalGap="16px">
+        <FluentLink Appearance="LinkAppearance.Default" title="https://www.fluentui-blazor.net"
+                    IconEnd="@(new RegularIcons.Size16.ArrowExit())"
+                    OnClick="@(() => linkOpeningService.OpenUrl("https://www.fluentui-blazor.net"))">@localizer["FluentUI"]
+        </FluentLink>
+        <FluentLink Appearance="LinkAppearance.Default" title="https://github.com/poimenov/PCRadio"
+                    IconEnd="@(new RegularIcons.Size16.ArrowExit())"
+                    OnClick="@(() => linkOpeningService.OpenUrl("https://github.com/poimenov/PCRadio"))">
+            @localizer["SourceCode"]
+        </FluentLink>
+    </FluentStack>
+</FluentStack>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        appStateService.CultureChanged += OnCultureChanged;
+        await base.OnInitializedAsync();
+    }
+
+    private void OnCultureChanged(System.Globalization.CultureInfo culture)
+    {
+        _ = InvokeAsync(() =>
+        {
+            System.Globalization.CultureInfo.CurrentCulture = culture;
+            System.Globalization.CultureInfo.CurrentUICulture = culture;
+            StateHasChanged();
+        });
+    }
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        appStateService.CultureChanged -= OnCultureChanged;
+        GC.SuppressFinalize(this);
+    }
+}

@@ -1,5 +1,4 @@
 ﻿@using Microsoft.Extensions.Localization
-@using Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
 @using PCRadio.DataAccess.Interfaces
 @using PCRadio.Services.Interfaces
 @inject IGenres genres
@@ -7,17 +6,17 @@
 @inject IStringLocalizer<NavMenu> Localizer
 @implements IDisposable
 
-<div id="body-navmenu" class="navmenu body-content" style="overflow-x: hidden;@(GetNavMenuWidthStyle())">
+<div id="body-navmenu" class="navmenu body-content" style="height: 100%;overflow-x: hidden;@(GetNavMenuWidthStyle())">
     <input type="checkbox" title="@Localizer["MenuToggle"]" id="navmenu-toggle" class="navmenu-icon" @bind="expanded" />
     <label for="navmenu-toggle" class="navmenu-icon">
-        <FluentIcon Value="@(new Size20.Navigation())" Color="Color.Default" />
+        <FluentIcon Value="@(new RegularIcons.Size20.Navigation())" Color="Color.Default" />
     </label>
     <FluentButton Class="nav-collapse-toggle" Appearance="ButtonAppearance.Transparent"
-                  IconStart="@(new Size20.Navigation())" Title="@Localizer["MenuToggle"]" AriaLabel="@Localizer["MenuToggle"]"
-                  OnClick="@ToggleExpanded" />
+                  IconStart="@(new RegularIcons.Size20.Navigation())" Title="@Localizer["MenuToggle"]"
+                  AriaLabel="@Localizer["MenuToggle"]" OnClick="@ToggleExpanded" />
     <nav class="sitenav" aria-labelledby="main-menu">
         <FluentNav Id="main-menu" Width="@($"{GetNavWidth()}px")">
-            <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new Size20.Home())"
+            <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new RegularIcons.Size20.Home())"
                            Tooltip="@Localizer["Home"]">
                 @if (expanded)
                 {
@@ -26,44 +25,50 @@
             </FluentNavItem>
             @if (allGenres != null && allGenres.Any())
             {
-                <FluentNavItem Href="favorites" IconRest="@(new Size20.Heart())" Tooltip="@Localizer["Favorites"]">
+                <FluentNavItem Href="favorites" IconRest="@(new RegularIcons.Size20.Heart())"
+                               Tooltip="@Localizer["Favorites"]">
                     @if (expanded)
                     {
                         @Localizer["Favorites"]
                     }
                 </FluentNavItem>
-                <FluentNavItem Href="search" IconRest="@(new Size20.Search())" Tooltip="@Localizer["Search"]">
+                <FluentNavItem Href="search" IconRest="@(new RegularIcons.Size20.Search())" Tooltip="@Localizer["Search"]">
                     @if (expanded)
                     {
                         @Localizer["Search"]
                     }
                 </FluentNavItem>
-                <FluentNavItem Href="import" IconRest="@(new Size20.ArrowImport())" Tooltip="@Localizer["Import"]">
+                <FluentNavItem Href="import" IconRest="@(new RegularIcons.Size20.ArrowImport())"
+                               Tooltip="@Localizer["Import"]">
                     @if (expanded)
                     {
                         @Localizer["Import"]
                     }
                 </FluentNavItem>
-                <FluentNavItem Href="genres" IconRest="@(new Size20.MusicNote2())" Tooltip="@Localizer["Genres"]">
+                <FluentNavItem Href="genres" IconRest="@(new RegularIcons.Size20.MusicNote2())"
+                               Tooltip="@Localizer["Genres"]">
                     @if (expanded)
                     {
                         @Localizer["Genres"]
                     }
                 </FluentNavItem>
-                <FluentNavItem Href="topics" IconRest="@(new Size20.Collections())" Tooltip="@Localizer["Topics"]">
+                <FluentNavItem Href="topics" IconRest="@(new RegularIcons.Size20.Collections())"
+                               Tooltip="@Localizer["Topics"]">
                     @if (expanded)
                     {
                         @Localizer["Topics"]
                     }
                 </FluentNavItem>
-                <FluentNavItem Href="history" IconRest="@(new Size20.History())" Tooltip="@Localizer["History"]">
+                <FluentNavItem Href="history" IconRest="@(new RegularIcons.Size20.History())"
+                               Tooltip="@Localizer["History"]">
                     @if (expanded)
                     {
                         @Localizer["History"]
                     }
                 </FluentNavItem>
             }
-            <FluentNavItem Href="settings" IconRest="@(new Size20.Settings())" Tooltip="@Localizer["Settings"]">
+            <FluentNavItem Href="settings" IconRest="@(new RegularIcons.Size20.Settings())"
+                           Tooltip="@Localizer["Settings"]">
                 @if (expanded)
                 {
                     @Localizer["Settings"]
@@ -77,7 +82,7 @@
     private IEnumerable<DataAccess.Models.Genre>? allGenres { get; set; }
     private enum NavMenuState
     {
-        Expanded = 200,
+        Expanded = 160,
         Collapsed = 55
     }
 

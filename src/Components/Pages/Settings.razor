@@ -24,7 +24,7 @@
         <div class="settings-field">
             <div class="dropdown-with-icon theme-color-dropdown">
                 <span class="theme-color-swatch selected-theme-color"
-                      style="background-color: @(SelectedThemeColor?.HexColor ?? "#0f6cbd");"></span>
+                      style="background-color: @(SelectedThemeColor?.HexColor ?? "#036ac4");"></span>
                 <FluentSelect TOption="ThemeColorOption" TValue="string" Label="@localizer["Color"]"
                               Items="@ThemeColors" OptionValue="@(color => color.Name)" OptionText="@(color => color.Name)"
                               Height="320px" Class="theme-color-select" OptionClass="theme-color-option"
@@ -34,7 +34,7 @@
                         <span slot="checked-indicator" style="display: none"></span>
                         <span class="dropdown-option-content">
                             <span class="theme-color-swatch"
-                                  style="background-color: @(context.HexColor ?? "#0f6cbd");"></span>
+                                  style="background-color: @(context.HexColor ?? "#036ac4");"></span>
                             @context.Name
                         </span>
                     </OptionTemplate>
@@ -57,12 +57,12 @@
             </FluentSelect>
         </div>
 
-        <div class="settings-field settings-download-path">
+        <div class="settings-field">
             <FluentTextInput @bind-Value="DownloadPath" Width="100%" Label="@localizer["DownloadPath"]">
             </FluentTextInput>
         </div>
 
-        <div class="settings-field settings-download-path">
+        <div class="settings-field">
             <FluentMenu>
                 <FluentMenuButton Disabled="@loading" Style="margin-top:35px;" Label="@localizer["Load"]"
                                   Title="@localizer["LoadHint"]"></FluentMenuButton>
@@ -87,26 +87,16 @@
 
     private static readonly ThemeColorOption[] ThemeColors =
     [
-        new("Default", "#0f6cbd"),
-        new("Access", "#a4373a"),
-        new("Booking", "#00a99d"),
-        new("Excel", "#217346"),
-        new("GroupMe", "#00bcf2"),
-        new("Office", "#d83b01"),
-        new("OneNote", "#7719aa"),
-        new("Outlook", "#0f6cbd"),
-        new("PowerApps", "#742774"),
-        new("PowerBI", "#f2c811"),
-        new("PowerPoint", "#b7472a"),
-        new("Project", "#31752f"),
-        new("Publisher", "#077568"),
-        new("Stream", "#bc1948"),
-        new("Sway", "#008272"),
-        new("Teams", "#6264a7"),
-        new("Visio", "#3955a3"),
-        new("Windows", "#0078d4"),
-        new("Word", "#2b579a"),
-        new("Yammer", "#106ebe")
+        new("Blue", "#036ac4"),
+        new("Indigo", "#4f6bed"),
+        new("Teal", "#008272"),
+        new("Cyan", "#038387"),
+        new("Purple", "#8764b8"),
+        new("Pink", "#c239b3"),
+        new("Green", "#107c10"),
+        new("Gold", "#986f0b"),
+        new("Orange", "#ca5010"),
+        new("Red", "#d13438")
     ];
 
     private bool loading;

@@ -1,7 +1,6 @@
 @using Microsoft.Extensions.Localization
 @using Microsoft.Extensions.Options
 @using PCRadio.Services.Interfaces;
-@using _regular = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
 @inject ISearchService SearchService
 @inject IStringLocalizer<SearchListPanel> localizer
 @inject IOptions<AppSettings> options
@@ -26,7 +25,7 @@
 
 <FluentDialogBody>
     <FluentStack HorizontalAlignment="HorizontalAlignment.Stretch" VerticalAlignment="VerticalAlignment.Center"
-                 Spacing="Spacing.Medium" HorizontalGap="8" Style="width: 100%; margin-bottom: 15px; flex-shrink: 0;">
+                 HorizontalGap="8px" Style="width: 100%; margin-bottom: 15px; flex-shrink: 0;">
 
         <FluentTextInput @bind-Value="_searchQuery" Placeholder="@localizer["Placeholder"]" @onkeyup="HandleKeyUp"
                          Style="flex-grow: 1;" />
@@ -65,7 +64,7 @@
                                     Title="@localizer["Artist"]" Sortable="true">
                         <HeaderCellTitleTemplate>
                             <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center">
-                                <FluentIcon Icon="_regular.Size16.Person" />
+                                <FluentIcon Icon="RegularIcons.Size16.Person" />
                                 @context.Title
                             </FluentStack>
                         </HeaderCellTitleTemplate>
@@ -74,7 +73,7 @@
                                     Title="@localizer["Title"]" Sortable="true">
                         <HeaderCellTitleTemplate>
                             <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center">
-                                <FluentIcon Icon="_regular.Size16.MusicNote2" />
+                                <FluentIcon Icon="RegularIcons.Size16.MusicNote2" />
                                 @context.Title
                             </FluentStack>
                         </HeaderCellTitleTemplate>
@@ -82,7 +81,7 @@
                     <PropertyColumn Property="@(p => p.DisplayDuration)" Title="@localizer["Duration"]" Sortable="true">
                         <HeaderCellTitleTemplate>
                             <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center">
-                                <FluentIcon Icon="_regular.Size16.Clock" />
+                                <FluentIcon Icon="RegularIcons.Size16.Clock" />
                                 @context.Title
                             </FluentStack>
                         </HeaderCellTitleTemplate>

@@ -3,8 +3,8 @@
 @using PCRadio.DataAccess.Interfaces
 @using PCRadio.DataAccess.Models
 @using PCRadio.Extensions
-@using _regular = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
-@using _filled = Microsoft.FluentUI.AspNetCore.Components.Icons.Filled
+@* @using RegularIcons = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
+@using FilledIcons = Microsoft.FluentUI.AspNetCore.Components.Icons.Filled *@
 @using PCRadio.Services.Interfaces
 @implements IAsyncDisposable
 @inject IStringLocalizer<StationsList> localizer
@@ -33,8 +33,8 @@ else
                     <div style="height:73px;" title="@context?.Description">
                         @if (context != null)
                         {
-                            var iconValue = context.IsFavorite ? new _filled.Size16.Heart() as Icon : new
-                                _regular.Size16.Heart() as Icon;
+                            var iconValue = context.IsFavorite ? new FilledIcons.Size16.Heart() as Icon : new
+                                RegularIcons.Size16.Heart() as Icon;
                             <FluentIcon Value="@iconValue" Color="Color.Primary" Class="favorite-icon"
                                         Style="margin-right: 10px;" />
                         }

@@ -2,10 +2,9 @@
 
 @using Microsoft.Extensions.Localization
 @using Microsoft.Extensions.Options
+@using Models = PCRadio.DataAccess.Models
 @using PCRadio.DataAccess.Interfaces
-@using _models = PCRadio.DataAccess.Models
 @using PCRadio.Extensions
-@using _regular = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
 @using PCRadio.Services.Interfaces
 @inject IStringLocalizer<Search> localizer
 @inject IStations stations
@@ -28,7 +27,7 @@
                         @SearchCountry.GetCountryIcon(false)
                     }
                 </span>
-                <FluentSelect TOption="_models.Country" TValue="_models.Country" Label="@localizer["Countries"]"
+                <FluentSelect TOption="Models.Country" TValue="Models.Country" Label="@localizer["Countries"]"
                               OptionValue="@(x => x)" OptionText="@(x => x.Name)" Items="@Countries"
                               Height="200px" Class="search-filter"
                               ControlStyle="padding-inline-start: 30px;" @bind-Value="@SearchCountry">
@@ -45,14 +44,14 @@
         <div class="search-toolbar-button">
             <FluentButton OnClick="PerformSearch" Title="@localizer["SearchButton"]" AriaLabel="@localizer["SearchButton"]"
                           IconOnly="true" Disabled="@(!_searchEnabled)">
-                <FluentIcon Value="@(new _regular.Size20.Search())" Color="Color.Primary" />
+                <FluentIcon Value="@(new RegularIcons.Size20.Search())" Color="Color.Primary" />
             </FluentButton>
         </div>
     </div>
 
     <div class="search-toolbar-row search-toolbar-genres">
         <div class="search-toolbar-field">
-            <FluentSelect TOption="_models.Genre" TValue="_models.Genre" Label="@localizer["Genres"]"
+            <FluentSelect TOption="Models.Genre" TValue="Models.Genre" Label="@localizer["Genres"]"
                           OptionValue="@(x => x)" OptionText="@(x => x.Name)" Items="@Genres"
                           Height="200px" Class="search-filter"
                           @bind-Value="@SearchGenre" @bind-Value:after="OnGenreChanged">
@@ -66,7 +65,7 @@
         @if (SearchGenre?.SubGenres is { Count: > 0 })
         {
             <div class="search-toolbar-field">
-                <FluentSelect TOption="_models.SubGenre" TValue="_models.SubGenre" Label="@localizer["SubGenres"]"
+                <FluentSelect TOption="Models.SubGenre" TValue="Models.SubGenre" Label="@localizer["SubGenres"]"
                               OptionValue="@(x => x)" OptionText="@(x => x.Name)" Items="@SubGenres"
                               Height="200px" Class="search-filter" @bind-Value="@SearchSubGenre">
                     <OptionTemplate>
@@ -87,40 +86,40 @@
 {
     private int PageSize => options.Value.PageSize;
     private string? SearchName { get; set; }
-    private List<_models.Country>? _countries = null;
-    private List<_models.Country> Countries
+    private List<Models.Country>? _countries = null;
+    private List<Models.Country> Countries
     {
         get
         {
             if (_countries is null)
             {
                 _countries = countries.GetAll().ToList();
-                _countries.Insert(0, new _models.Country { Id = 0, Name = string.Empty });
+                _countries.Insert(0, new Models.Country { Id = 0, Name = string.Empty });
             }
 
             return _countries;
         }
     }
-    private List<_models.Genre>? _genres = null;
-    private List<_models.Genre> Genres
+    private List<Models.Genre>? _genres = null;
+    private List<Models.Genre> Genres
     {
         get
         {
             if (_genres is null)
             {
                 _genres = genres.GetAll().ToList();
-                _genres.Insert(0, new _models.Genre { Id = 0, Name = string.Empty });
+                _genres.Insert(0, new Models.Genre { Id = 0, Name = string.Empty });
             }
 
             return _genres;
         }
     }
-    private _models.Country? SearchCountry { get; set; }
-    private _models.Genre? SearchGenre { get; set; }
-    private _models.SubGenre? SearchSubGenre { get; set; }
-    private List<_models.SubGenre> SubGenres =>
+    private Models.Country? SearchCountry { get; set; }
+    private Models.Genre? SearchGenre { get; set; }
+    private Models.SubGenre? SearchSubGenre { get; set; }
+    private List<Models.SubGenre> SubGenres =>
         SearchGenre?.SubGenres is { Count: > 0 } subGenres
-            ? [new _models.SubGenre
+            ? [new Models.SubGenre
             {
                 Id = 0,
                 Name = string.Empty,

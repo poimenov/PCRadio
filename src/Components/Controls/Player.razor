@@ -1,13 +1,13 @@
-@using Microsoft.Extensions.Logging
-@using Microsoft.FluentUI.AspNetCore.Components
+
 @using Microsoft.Extensions.Localization
+@using Microsoft.Extensions.Logging
 @using Microsoft.Extensions.Options
+@using Microsoft.FluentUI.AspNetCore.Components
 @using PCRadio.DataAccess.Interfaces
-@using _regular = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
-@using _filled = Microsoft.FluentUI.AspNetCore.Components.Icons.Filled
 @using PCRadio.DataAccess.Models
 @using PCRadio.Extensions
 @using PCRadio.Services.Interfaces
+
 @implements IAsyncDisposable
 @inject IJSRuntime JSRuntime
 @inject IOptions<AppSettings> options
@@ -29,7 +29,7 @@
                  Class="player-info">
         <div class="player-station-identity">
             @Station?.GetCountryIcon(className: "player-country-flag")
-            <FluentButton IconStart="@(Station!.IsFavorite ? new _filled.Size20.Heart() : new _regular.Size20.Heart())"
+            <FluentButton IconStart="@(Station!.IsFavorite ? new FilledIcons.Size20.Heart() : new RegularIcons.Size20.Heart())"
                           Color="var(--colorBrandForeground1)" OnClick="@ToggleFavorite" Title="@localizer["AddToFavorites"]"
                           Appearance="ButtonAppearance.Transparent" />
             <b class="player-station-name">@Station?.Name</b>
@@ -37,7 +37,7 @@
         </div>
         <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center"
                      HorizontalGap="8">
-            <FluentButton IconStart="@(new _regular.Size20.EditLineHorizontal3())" Color="var(--colorBrandForeground1)"
+            <FluentButton IconStart="@(new RegularIcons.Size20.EditLineHorizontal3())" Color="var(--colorBrandForeground1)"
                           OnClick="@EditStationInfo" Title="@localizer["EditStationInfo"]"
                           Appearance="ButtonAppearance.Transparent" />
             <i>
@@ -67,26 +67,26 @@
         </FluentStack>
         <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center"
                      HorizontalGap="8">
-            <FluentButton Id="btnSearch" IconStart="@(new _regular.Size20.VideoClip())"
+            <FluentButton Id="btnSearch" IconStart="@(new RegularIcons.Size20.VideoClip())"
                           Color="var(--colorBrandForeground1)" OnClick="@Search" Disabled="@(string.IsNullOrEmpty(SearchText))"
                           Title="@localizer["SearchInYoutube"]" Appearance="ButtonAppearance.Transparent" />
-            <FluentButton Id="btnSearch" IconStart="@(new _regular.Size20.Search())"
+            <FluentButton Id="btnSearch" IconStart="@(new RegularIcons.Size20.Search())"
                           Color="var(--colorBrandForeground1)" OnClick="@OpenSearchPanel"
                           Disabled="@(string.IsNullOrEmpty(SearchText))" Title="@localizer["SearchInZ3FM"]"
                           Appearance="ButtonAppearance.Transparent" />
             <div id="NowPlaying"
-                 style="color:var(--colorBrandBackground);font-size: 12px;@(string.IsNullOrEmpty(SearchText) ? "display: none;" : "")">
+                 style="color:var(--colorBrandForegroundLink);font-size: 12px;@(string.IsNullOrEmpty(SearchText) ? "display: none;" : "")">
             </div>
         </FluentStack>
     </FluentStack>
     <FluentSpacer />
     <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center"
                  HorizontalAlignment="HorizontalAlignment.Right" style="width: 112px;" Class="player-controls">
-        <FluentButton Id="popoverButton" Class="player-button" IconStart="@(new _regular.Size48.Speaker2())"
+        <FluentButton Id="popoverButton" Class="player-button" IconStart="@(new RegularIcons.Size48.Speaker2())"
                       Color="var(--colorBrandForeground1)" OnClick="@(() => _isPopoverVisible = !_isPopoverVisible)"
                       Title="@localizer["Volume"]" />
         <FluentButton Class="player-button"
-                      IconStart="@(_isPlaying ? new _regular.Size48.Pause() : new _regular.Size48.Play())"
+                      IconStart="@(_isPlaying ? new RegularIcons.Size48.Pause() : new RegularIcons.Size48.Play())"
                       Color="var(--colorBrandForeground1)" OnClick="@Play" Title="@localizer["PlayStop"]" />
     </FluentStack>
 </FluentStack>
@@ -109,7 +109,6 @@
     [Parameter]
     public int? StationId { get; set; }
     private HttpClient? httpClient;
-
     private bool _isPlaying;
     private string? _country;
     private string? _cities;
@@ -184,24 +183,13 @@
                 thisRef = DotNetObjectReference.Create(this);
                 await JSRuntime.InvokeVoidAsync("setPageRef", thisRef);
                 await JSRuntime.InvokeVoidAsync("initComponent", timeout);
+                await JSRuntime.InvokeVoidAsync("initVolumeControl");
+                await JSRuntime.InvokeVoidAsync("setVolume", _volume);
                 logger?.LogInformation("Player initialized");
             }
             catch (Exception ex)
             {
                 logger?.LogError(ex, "Error initializing player");
-            }
-        }
-
-        if (firstRender)
-        {
-            try
-            {
-                await JSRuntime.InvokeVoidAsync("initVolumeControl");
-                await JSRuntime.InvokeVoidAsync("setVolume", _volume);
-            }
-            catch (Exception ex)
-            {
-                logger?.LogError(ex, "Error setting initial volume");
             }
         }
 
@@ -236,9 +224,10 @@
         await base.OnParametersSetAsync();
     }
 
-    private async Task Play()
+    private async Task SetPlayingStateAsync(bool isPlaying)
     {
-        _isPlaying = !_isPlaying;
+        _isPlaying = isPlaying;
+
         try
         {
             await JSRuntime.InvokeVoidAsync("playAudio", _isPlaying);
@@ -248,6 +237,8 @@
             logger?.LogError(ex, "Error controlling playback");
         }
     }
+
+    private Task Play() => SetPlayingStateAsync(!_isPlaying);
 
     private async Task ShowMessage()
     {
@@ -262,7 +253,7 @@
             {
                 Message = $"{localizer["StreamNotAvailable"]}: {Station.Name}",
                 ActionMessage = localizer["CopyUrl"],
-                ActionIcon = new _regular.Size28.Copy(),
+                ActionIcon = new RegularIcons.Size28.Copy(),
                 ActionCallback = EventCallback.Factory.Create<ToastResult>(this, async () =>
                 {
                     await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", AudioUrl);
@@ -271,15 +262,7 @@
 
             await notificationService.ShowToastAsync<ErrorMessage>(options);
 
-            _isPlaying = false;
-            try
-            {
-                await JSRuntime.InvokeVoidAsync("playAudio", _isPlaying);
-            }
-            catch (Exception ex)
-            {
-                logger?.LogError(ex, "Error stopping playback after stream error");
-            }
+            await SetPlayingStateAsync(false);
         }
     }
 
