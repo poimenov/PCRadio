@@ -1,6 +1,6 @@
+using System.Globalization;
 using PCRadio.Components.Pages;
 using PCRadio.DataAccess.Models;
-using System.Globalization;
 
 namespace PCRadio.Services.Interfaces;
 
@@ -10,6 +10,7 @@ public interface IAppStateService
     string Title { get; set; }
     int CurrentStationId { get; set; }
     bool IsRadioBrowserStationsListLoading { get; set; }
+    bool IsNavMenuExpanded { get; set; }
     FavoriteStation? FavoriteStation { get; set; }
     HistoryRecord? LastHistoryRecord { get; set; }
     void NotifyGenresChanged();
@@ -19,6 +20,7 @@ public interface IAppStateService
     event Action<HistoryRecord>? HistoryRecordChanged;
     event Action<FavoriteStation>? FavoriteStationChanged;
     event Action<bool>? RadioBrowserStationsListLoadingChanged;
+    event Action<bool>? NavMenuExpandedChanged;
     event Action? GenresChanged;
     event Action<CultureInfo>? CultureChanged;
 }

@@ -89,8 +89,10 @@
     protected override void OnInitialized()
     {
         allGenres = genres.GetAll();
+        expanded = appStateService.IsNavMenuExpanded;
         appStateService.GenresChanged += OnGenresChanged;
         appStateService.CultureChanged += OnCultureChanged;
+        appStateService.NavMenuExpandedChanged += OnNavMenuExpandedChanged;
     }
 
     private void ToggleExpanded()
@@ -138,9 +140,16 @@
         });
     }
 
+    private void OnNavMenuExpandedChanged(bool isNavMenuExpanded)
+    {
+        expanded = isNavMenuExpanded;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
     public void Dispose()
     {
         appStateService.GenresChanged -= OnGenresChanged;
         appStateService.CultureChanged -= OnCultureChanged;
+        appStateService.NavMenuExpandedChanged -= OnNavMenuExpandedChanged;
     }
 }

@@ -53,12 +53,13 @@
         <div class="settings-field">
             <FluentSelect TOption="Quality" TValue="Quality" Width="100%" Items="@(Enum.GetValues<Quality>())"
                           OptionValue="@(quality => quality)" OptionText="@(quality => localizer[quality.ToString()].Value)"
-                          @bind-Value="Quality" Label="@localizer["Quality"]">
+                          @bind-Value="Quality" @bind-Value:after="SaveSettingsAsync" Label="@localizer["Quality"]">
             </FluentSelect>
         </div>
 
         <div class="settings-field">
-            <FluentTextInput @bind-Value="DownloadPath" Width="100%" Label="@localizer["DownloadPath"]">
+            <FluentTextInput @bind-Value="DownloadPath" @bind-Value:after="SaveSettingsAsync" Width="100%"
+                             Label="@localizer["DownloadPath"]">
             </FluentTextInput>
         </div>
 
@@ -115,22 +116,16 @@
     public string DownloadPath
     {
         get => options.Value.DownloadPath ?? Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
-        set
-        {
-            options.Value.DownloadPath = value;
-            options.Value.Save();
-        }
+        set => options.Value.DownloadPath = value;
     }
 
     public Quality Quality
     {
         get => options.Value.Quality;
-        set
-        {
-            options.Value.Quality = value;
-            options.Value.Save();
-        }
+        set => options.Value.Quality = value;
     }
+
+    private Task SaveSettingsAsync() => options.Value.SaveAsync();
 
     protected override async Task OnInitializedAsync()
     {
@@ -175,7 +170,7 @@
         }
         
         options.Value.DefaultLanguage = _language.Name;
-        options.Value.Save();
+        await options.Value.SaveAsync();
         await Update();
 
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = _language;

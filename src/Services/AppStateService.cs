@@ -1,7 +1,7 @@
-using PCRadio.DataAccess.Models;
-using PCRadio.Services.Interfaces;
 using System.Globalization;
 using Microsoft.Extensions.Options;
+using PCRadio.DataAccess.Models;
+using PCRadio.Services.Interfaces;
 
 namespace PCRadio.Services;
 
@@ -93,6 +93,21 @@ public class AppStateService : IAppStateService
         }
     }
 
+    private bool _isNavMenuExpanded;
+
+    public bool IsNavMenuExpanded
+    {
+        get => _isNavMenuExpanded;
+        set
+        {
+            if (_isNavMenuExpanded != value)
+            {
+                _isNavMenuExpanded = value;
+                NavMenuExpandedChanged?.Invoke(value);
+            }
+        }
+    }
+
     public void NotifyGenresChanged() => GenresChanged?.Invoke();
     public void NotifyCultureChanged(CultureInfo culture) => CultureChanged?.Invoke(culture);
 
@@ -101,6 +116,7 @@ public class AppStateService : IAppStateService
     public event Action<HistoryRecord>? HistoryRecordChanged;
     public event Action<FavoriteStation>? FavoriteStationChanged;
     public event Action<bool>? RadioBrowserStationsListLoadingChanged;
-    public event Action? GenresChanged;    
+    public event Action<bool>? NavMenuExpandedChanged;
+    public event Action? GenresChanged;
     public event Action<CultureInfo>? CultureChanged;
 }

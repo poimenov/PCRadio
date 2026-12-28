@@ -14,6 +14,10 @@ public class AppSettings
     public const string APPLICATION_NAME = "PCRadio";
     public const string JSON_FILE_NAME = "appsettings.json";
     public const string DEFAULT_IMG_PATH = "/images/radio.svg";
+    public const int DEFAULT_WINDOW_WIDTH = 800;
+    public const int DEFAULT_WINDOW_HEIGHT = 600;
+    public const int MIN_WINDOW_WIDTH = 700;
+    public const int MIN_WINDOW_HEIGHT = 530;
 
     public string? DefaultLanguage { get; set; }
     public string? ArchiveUrl { get; set; }
@@ -23,6 +27,8 @@ public class AppSettings
     public string TrackDownloadBaseUrl { get; set; } = "https://m.z3.fm";
     public int TitleDelayMilliseconds { get; set; } = 5000;
     public int PageSize { get; set; } = 50;
+    public int WindowWidth { get; set; } = DEFAULT_WINDOW_WIDTH;
+    public int WindowHeight { get; set; } = DEFAULT_WINDOW_HEIGHT;
     public int HistoryRecordsCount { get; set; } = 100;
     public Quality Quality { get; set; } = Quality.Medium;
     public string DownloadPath { get; set; } = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
@@ -32,11 +38,17 @@ public class AppSettings
         get => _appDataPath;
         set => _appDataPath = value;
     }
-    public void Save()
+
+    public async Task SaveAsync(CancellationToken cancellationToken = default)
     {
         string filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, JSON_FILE_NAME);
-        var options = new JsonSerializerOptions { WriteIndented = true };
-        string jsonString = JsonSerializer.Serialize(this, options);
-        File.WriteAllText(filePath, jsonString);
+
+        if (File.Exists(filePath))
+        {
+            var options = new JsonSerializerOptions { WriteIndented = true };
+
+            await using FileStream createStream = File.Create(filePath);
+            await JsonSerializer.SerializeAsync(createStream, this, options, cancellationToken);
+        }
     }
 }

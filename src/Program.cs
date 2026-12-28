@@ -78,6 +78,7 @@ public class Program
             builder.Services.AddTransient<IStationTopicsService, StationTopicsService>();
             builder.Services.AddSingleton<IRadioBrowserClient, RadioBrowserClient>();
             builder.Services.AddSingleton<IAppStateService, AppStateService>();
+            builder.Services.AddSingleton<IWindowSettingsPersistence, WindowSettingsPersistence>();
 
             var app = builder.Build();
 
@@ -149,7 +150,7 @@ public class Program
             if (!File.Exists(dbPath))
             {
                 logger.LogInformation("Database initialization/update required");
-                InitializeDatabaseAsync(app, logger, settings, dbPath);
+                InitializeDatabaseAsync(app, logger);
             }
             else
             {
@@ -158,15 +159,19 @@ public class Program
                 logger.LogInformation("Database already initialized and up to date");
             }
 
-            int minWidth = 800;
-            int minHeight = 600;
+            var windowSettingsPersistence = app.Services.GetRequiredService<IWindowSettingsPersistence>();
+            var width = (settings.WindowWidth < AppSettings.MIN_WINDOW_WIDTH) ? AppSettings.MIN_WINDOW_WIDTH : settings.WindowWidth;
+            var height = (settings.WindowHeight < AppSettings.MIN_WINDOW_HEIGHT) ? AppSettings.MIN_WINDOW_HEIGHT : settings.WindowHeight;
 
             // Customize window
             app.MainWindow
-                .SetSize(new Size(minWidth, minHeight))
-                .SetMinSize(minWidth, minHeight)
+                .SetSize(new Size(width, height))
+                .SetMinSize(AppSettings.MIN_WINDOW_WIDTH, AppSettings.MIN_WINDOW_HEIGHT)
                 .SetIconFile("wwwroot/favicon.ico")
-                .SetTitle(AppSettings.APPLICATION_NAME);
+                .SetTitle(AppSettings.APPLICATION_NAME)
+                .RegisterSizeChangedHandler(
+                    new EventHandler<Size>((_, args) => windowSettingsPersistence.OnSizeChanged(args.Width, args.Height))
+                );
 
             // Handle unhandled exceptions
             AppDomain.CurrentDomain.UnhandledException += (sender, error) =>
@@ -187,7 +192,7 @@ public class Program
         }
     }
 
-    private static void InitializeDatabaseAsync(PhotinoBlazorApp app, ILogger<Program> logger, AppSettings settings, string dbPath)
+    private static void InitializeDatabaseAsync(PhotinoBlazorApp app, ILogger<Program> logger)
     {
         try
         {
@@ -206,15 +211,6 @@ public class Program
             else
             {
                 logger.LogError("Database update failed after {ElapsedMilliseconds}ms", stopwatch.ElapsedMilliseconds);
-            }
-
-            try
-            {
-                settings.Save();
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "Failed to save updated settings");
             }
         }
         catch (Exception ex)
