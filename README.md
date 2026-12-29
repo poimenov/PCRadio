@@ -1,10 +1,10 @@
 # 🎵 PCRadio — Desktop Internet Radio Player
 
-PCRadio is a lightweight cross-platform internet radio player built with C#, .NET 10, and Photino.Blazor.
+PCRadio is a lightweight cross-platform internet radio player built with C#, .NET 11, and Photino.Blazor.
 It provides a simple and modern desktop interface for listening to online radio streams from [PCRadio](https://pcradio.ru/).
 
-[![.NET 10.0](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
-[![C#](https://img.shields.io/badge/C%23-14.0-378BBA?logo=csharp)](https://dotnet.microsoft.com/languages/csharp)
+[![.NET 11.0](https://img.shields.io/badge/.NET-11.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/11.0)
+[![C#](https://img.shields.io/badge/C%23-15.0-378BBA?logo=csharp)](https://dotnet.microsoft.com/languages/csharp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ![Screenshot of the UI](/img/screen.jpg)
@@ -25,7 +25,7 @@ It provides a simple and modern desktop interface for listening to online radio 
 - Open-source and MIT licensed
 
 ## 🛠️ Built With
-- **[.NET 10.0](https://dotnet.microsoft.com/download/dotnet/10.0)**: The core runtime and framework.
+- **[.NET 11.0](https://dotnet.microsoft.com/download/dotnet/11.0)**: The core runtime and framework.
 - **[C#](https://dotnet.microsoft.com/languages/csharp)**: The primary programming language.
 - **[Photino.Blazor](https://github.com/tryphotino/photino.Blazor)**: A lightweight native window to host the Blazor UI.
 - **[Fluent UI Blazor](https://github.com/microsoft/fluentui-blazor)**: Microsoft's official Fluent UI Blazor components for a modern design.
@@ -44,7 +44,7 @@ Download and run the latest release from the [Releases](https://github.com/poime
 ## 💻 Run from source code
 
 Prerequisites:
-[.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+[.NET 11.0 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
 
 ```bash
 git clone https://github.com/poimenov/PCRadio.git
