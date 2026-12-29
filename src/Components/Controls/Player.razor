@@ -1,4 +1,3 @@
-
 @using Microsoft.Extensions.Localization
 @using Microsoft.Extensions.Logging
 @using Microsoft.Extensions.Options
@@ -29,16 +28,17 @@
                  Class="player-info">
         <div class="player-station-identity">
             @Station?.GetCountryIcon(className: "player-country-flag")
-            <FluentButton IconStart="@(Station!.IsFavorite ? new FilledIcons.Size20.Heart() : new RegularIcons.Size20.Heart())"
-                          Color="var(--colorBrandForeground1)" OnClick="@ToggleFavorite" Title="@localizer["AddToFavorites"]"
-                          Appearance="ButtonAppearance.Transparent" />
+            <FluentButton
+            IconStart="@(Station!.IsFavorite ? new FilledIcons.Size20.Heart() : new RegularIcons.Size20.Heart())"
+            Color="var(--colorBrandForeground1)" OnClick="@ToggleFavorite" Title="@localizer["AddToFavorites"]"
+            Appearance="ButtonAppearance.Transparent" />
             <b class="player-station-name">@Station?.Name</b>
             <span class="player-station-location">(@_country @_cities)</span>
         </div>
         <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center"
                      HorizontalGap="8">
-            <FluentButton IconStart="@(new RegularIcons.Size20.EditLineHorizontal3())" Color="var(--colorBrandForeground1)"
-                          OnClick="@EditStationInfo" Title="@localizer["EditStationInfo"]"
+            <FluentButton IconStart="@(new RegularIcons.Size20.EditLineHorizontal3())"
+                          Color="var(--colorBrandForeground1)" OnClick="@EditStationInfo" Title="@localizer["EditStationInfo"]"
                           Appearance="ButtonAppearance.Transparent" />
             <i>
                 @if (Station?.StationGenres is { } genres)
@@ -256,7 +256,22 @@
                 ActionIcon = new RegularIcons.Size28.Copy(),
                 ActionCallback = EventCallback.Factory.Create<ToastResult>(this, async () =>
                 {
-                    await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", AudioUrl);
+                    if (string.IsNullOrWhiteSpace(AudioUrl))
+                    {
+                        return;
+                    }
+
+                    try
+                    {
+                        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", AudioUrl);
+                    }
+                    catch (JSDisconnectedException)
+                    {
+                    }
+                    catch (JSException ex)
+                    {
+                        logger?.LogWarning(ex, "Failed to copy the link to the clipboard");
+                    }
                 })
             };
 

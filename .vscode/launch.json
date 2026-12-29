@@ -9,7 +9,7 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "Build: PCRadio",
-            "program": "${workspaceFolder}/src/bin/Debug/net10.0/PCRadio.dll",
+            "program": "${workspaceFolder}/src/bin/Debug/net11.0/PCRadio.dll",
             "args": [],
             "cwd": "${workspaceFolder}/src",
             "stopAtEntry": false,

@@ -137,7 +137,6 @@
     {
         isLoading = true;
         _selectedTrack = null;
-        StateHasChanged();
 
         try
         {
@@ -168,7 +167,6 @@
         {
             _selectedTrack = row.Item;
             UpdateDownloadActionState();
-            StateHasChanged();
         }
     }
 

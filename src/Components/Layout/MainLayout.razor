@@ -1,10 +1,11 @@
-﻿@using IconsRegular24 = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size24
-@using IconsRegular20 = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20
-@using Microsoft.Extensions.Localization
+﻿@using Microsoft.Extensions.Localization
+@using Microsoft.Extensions.Logging
 @using Microsoft.Extensions.Options
 @using PCRadio.DataAccess.Interfaces
 @using PCRadio.Extensions
 @using PCRadio.Services.Interfaces
+@using IconsRegular20 = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20
+@using IconsRegular24 = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size24
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject IStringLocalizer<MainLayout> localizer
@@ -15,6 +16,7 @@
 @inject IStations stations
 @inject IStationTopicsService stationTopics
 @inject IJSRuntime JSRuntime
+@inject ILogger<MainLayout> logger
 
 <FluentLayout MobileBreakdownWidth="600">
     <FluentLayoutItem Area="LayoutArea.Header">
@@ -183,7 +185,17 @@
     {
         if (firstRender)
         {
-            await JSRuntime.InvokeVoidAsync("markAppReady");
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("markAppReady");
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+            catch (JSException ex)
+            {
+                logger?.LogWarning(ex, "Failed to call the JS function markAppReady");
+            }
         }
 
         await base.OnAfterRenderAsync(firstRender);

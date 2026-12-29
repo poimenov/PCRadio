@@ -1,8 +1,9 @@
 @page "/settings"
+@using System.Text.Json
 @using Microsoft.Extensions.Localization
+@using Microsoft.Extensions.Logging
 @using Microsoft.Extensions.Options
 @using PCRadio.Services.Interfaces
-@using System.Text.Json
 @inject PCRadio.Services.Interfaces.IDbUpdateService dbUpdateService
 @inject IOptions<AppSettings> options
 @inject IStringLocalizer<Settings> localizer
@@ -11,6 +12,7 @@
 @inject IThemeService themeService
 @inject IJSRuntime JSRuntime
 @inject IOpenDialogService openDialogService
+@inject ILogger<Settings> logger
 
 <div class="settings-page">
     <div class="settings-grid">
@@ -133,7 +135,18 @@
             ?? AppCultures.DefaultCulture;
 
         Quality = options.Value.Quality;
-        var themeSettings = await JSRuntime.InvokeAsync<JsonElement?>("Blazor.theme.getThemeSettings");
+        JsonElement? themeSettings = null;
+        try
+        {
+            themeSettings = await JSRuntime.InvokeAsync<JsonElement?>("Blazor.theme.getThemeSettings");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException ex)
+        {
+            logger?.LogWarning(ex, "Failed to get theme settings via JS interop");
+        }
         if (themeSettings is { ValueKind: JsonValueKind.Object } settings)
         {
             if (settings.TryGetProperty("mode", out var mode) &&
