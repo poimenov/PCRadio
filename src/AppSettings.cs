@@ -19,9 +19,9 @@ public class AppSettings
     public const int MIN_WINDOW_WIDTH = 700;
     public const int MIN_WINDOW_HEIGHT = 530;
 
-    public string? DefaultLanguage { get; set; }
-    public string? ArchiveUrl { get; set; }
-    public string? ArchivePassword { get; set; }
+    public string? DefaultLanguage { get; set; } = "en-US";
+    public string? ArchiveUrl { get; set; } = "https://stream.pcradio.app/list/list_{0}/list_{0}.zip";
+    public string? ArchivePassword { get; set; } = "78951233215987";
     public string StationTopicsApiBaseUrl { get; set; } = "https://pcradio.app/api/site/v2/";
     public string TrackSearchUrl { get; set; } = "https://www.youtube.com/results?search_query={0}";
     public string TrackDownloadBaseUrl { get; set; } = "https://m.z3.fm";
@@ -31,7 +31,7 @@ public class AppSettings
     public int WindowHeight { get; set; } = DEFAULT_WINDOW_HEIGHT;
     public int HistoryRecordsCount { get; set; } = 100;
     public Quality Quality { get; set; } = Quality.Medium;
-    public string DownloadPath { get; set; } = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+    public string DownloadPath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "PCRadio");
     private string _appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), APPLICATION_NAME);
     public string AppDataPath
     {
@@ -39,16 +39,19 @@ public class AppSettings
         set => _appDataPath = value;
     }
 
+    private static readonly JsonSerializerOptions SerializerOptions = new() { WriteIndented = true };
+
     public async Task SaveAsync(CancellationToken cancellationToken = default)
     {
         string filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, JSON_FILE_NAME);
+        string? directory = Path.GetDirectoryName(filePath);
 
-        if (File.Exists(filePath))
+        if (!string.IsNullOrEmpty(directory))
         {
-            var options = new JsonSerializerOptions { WriteIndented = true };
-
-            await using FileStream createStream = File.Create(filePath);
-            await JsonSerializer.SerializeAsync(createStream, this, options, cancellationToken);
+            Directory.CreateDirectory(directory);
         }
+
+        await using FileStream createStream = File.Create(filePath);
+        await JsonSerializer.SerializeAsync(createStream, this, SerializerOptions, cancellationToken);
     }
 }
