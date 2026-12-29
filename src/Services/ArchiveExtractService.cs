@@ -1,4 +1,4 @@
-using ICSharpCode.SharpZipLib.Zip;
+using System.IO.Compression;
 using Microsoft.Extensions.Logging;
 using PCRadio.Services.Interfaces;
 
@@ -10,6 +10,7 @@ public class ArchiveExtractService : IArchiveExtractService
     private const long MAX_EXPANDED_SIZE_BYTES = 512L * 1024 * 1024;
     private const long MAX_JSON_SIZE_BYTES = 256L * 1024 * 1024;
     private const int MAX_ARCHIVE_ENTRIES = 10_000;
+
     private readonly ILogger<ArchiveExtractService> _logger;
 
     public ArchiveExtractService(ILogger<ArchiveExtractService> logger)
@@ -25,7 +26,7 @@ public class ArchiveExtractService : IArchiveExtractService
             throw new ArgumentException("archivePath must not be null or empty", nameof(archivePath));
         }
 
-        if (archivePassword == null)
+        if (archivePassword is null)
         {
             _logger.LogWarning("ExtractArchiveAsync called with null archivePassword");
             archivePassword = string.Empty;
@@ -45,11 +46,13 @@ public class ArchiveExtractService : IArchiveExtractService
         }
 
         var outputPath = Path.ChangeExtension(fileInfo.FullName, ".json");
+        var archiveDirectory = fileInfo.DirectoryName
+            ?? throw new InvalidOperationException("Archive directory could not be determined.");
         var temporaryOutputPath = Path.Combine(
-            fileInfo.DirectoryName ?? throw new InvalidOperationException("Archive directory could not be determined."),
+            archiveDirectory,
             $".{Guid.NewGuid():N}.json.extracting");
-        var outputDirectory = Path.GetDirectoryName(outputPath);
 
+        var outputDirectory = Path.GetDirectoryName(outputPath);
         try
         {
             if (!string.IsNullOrEmpty(outputDirectory))
@@ -61,76 +64,77 @@ public class ArchiveExtractService : IArchiveExtractService
             throw;
         }
 
-        var jsonFileFound = false;
-
         try
         {
             _logger.LogInformation("Extracting archive: {ArchivePath}", archivePath);
 
-            using (var fileStream = fileInfo.OpenRead())
-            using (var zipStream = new ZipInputStream(fileStream))
+            var jsonEntry = await Task.Run(() =>
             {
-                zipStream.Password = archivePassword;
-                ZipEntry entry;
-                var entryCount = 0;
-                long totalExpandedBytes = 0;
-                var buffer = new byte[81920];
+                using var fileStream = fileInfo.OpenRead();
+                using var archive = new ZipArchive(fileStream, ZipArchiveMode.Read, leaveOpen: false);
 
-                while ((entry = zipStream.GetNextEntry()) != null)
+                if (archive.Entries.Count > MAX_ARCHIVE_ENTRIES)
                 {
-                    entryCount++;
-                    if (entryCount > MAX_ARCHIVE_ENTRIES)
+                    throw new InvalidDataException(
+                        $"Archive contains more than the maximum allowed {MAX_ARCHIVE_ENTRIES} entries.");
+                }
+
+                ZipArchiveEntry? match = null;
+                long totalDeclaredSize = 0;
+
+                foreach (var entry in archive.Entries)
+                {
+                    if (string.IsNullOrEmpty(entry.Name))
+                        continue; // директория
+
+                    totalDeclaredSize += entry.Length;
+                    if (totalDeclaredSize > MAX_EXPANDED_SIZE_BYTES)
                     {
                         throw new InvalidDataException(
-                            $"Archive contains more than the maximum allowed {MAX_ARCHIVE_ENTRIES} entries.");
+                            $"Archive expands beyond the maximum allowed size of {MAX_EXPANDED_SIZE_BYTES} bytes.");
                     }
 
-                    if (entry.IsDirectory)
-                        continue;
-
-                    var isJson = !jsonFileFound
-                        && !string.IsNullOrEmpty(entry.Name)
-                        && entry.Name.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
-                    long jsonBytesWritten = 0;
-
-                    await using var fileWriter = isJson
-                        ? new FileStream(
-                            temporaryOutputPath,
-                            FileMode.CreateNew,
-                            FileAccess.Write,
-                            FileShare.None,
-                            81920,
-                            useAsync: true)
-                        : null;
-
-                    int bytesRead;
-                    while ((bytesRead = await zipStream.ReadAsync(buffer)) > 0)
+                    if (match is null && entry.FullName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
                     {
-                        totalExpandedBytes += bytesRead;
-                        if (totalExpandedBytes > MAX_EXPANDED_SIZE_BYTES)
-                        {
-                            throw new InvalidDataException(
-                                $"Archive expands beyond the maximum allowed size of {MAX_EXPANDED_SIZE_BYTES} bytes.");
-                        }
+                        match = entry;
+                    }
+                }
 
-                        if (fileWriter is not null)
-                        {
-                            jsonBytesWritten += bytesRead;
-                            if (jsonBytesWritten > MAX_JSON_SIZE_BYTES)
-                            {
-                                throw new InvalidDataException(
-                                    $"JSON entry exceeds the maximum allowed size of {MAX_JSON_SIZE_BYTES} bytes.");
-                            }
+                if (match is null)
+                    return false;
 
-                            await fileWriter.WriteAsync(buffer.AsMemory(0, bytesRead));
-                        }
+                using var entryStream = string.IsNullOrEmpty(archivePassword)
+                    ? match.Open()
+                    : match.Open(archivePassword.AsSpan());
+
+                using var fileWriter = new FileStream(
+                    temporaryOutputPath,
+                    FileMode.CreateNew,
+                    FileAccess.Write,
+                    FileShare.None,
+                    bufferSize: 81920,
+                    useAsync: false);
+
+                var buffer = new byte[81920];
+                long jsonBytesWritten = 0;
+                int bytesRead;
+
+                while ((bytesRead = entryStream.Read(buffer)) > 0)
+                {
+                    jsonBytesWritten += bytesRead;
+                    if (jsonBytesWritten > MAX_JSON_SIZE_BYTES)
+                    {
+                        throw new InvalidDataException(
+                            $"JSON entry exceeds the maximum allowed size of {MAX_JSON_SIZE_BYTES} bytes.");
                     }
 
-                    jsonFileFound |= isJson;
+                    fileWriter.Write(buffer, 0, bytesRead);
                 }
-            }
 
-            if (!jsonFileFound)
+                return true;
+            });
+
+            if (!jsonEntry)
             {
                 _logger.LogError("No JSON file found in archive: {ArchivePath}", archivePath);
                 throw new InvalidOperationException($"No JSON file found in archive: {archivePath}");
@@ -144,7 +148,6 @@ public class ArchiveExtractService : IArchiveExtractService
         {
             _logger.LogError(ex, "Error extracting archive: {ArchivePath}", archivePath);
 
-            // Clean up partial file if extraction failed
             try
             {
                 if (File.Exists(temporaryOutputPath))
@@ -152,7 +155,7 @@ public class ArchiveExtractService : IArchiveExtractService
             }
             catch (Exception cleanupEx)
             {
-                _logger.LogWarning(cleanupEx, "Failed to delete partial output file: {OutputPath}", outputPath);
+                _logger.LogWarning(cleanupEx, "Failed to delete partial output file: {OutputPath}", temporaryOutputPath);
             }
 
             throw;
