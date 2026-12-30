@@ -39,7 +39,7 @@ Use the navigation menu to browse stations, search the catalog, manage favorites
 
 ## 🚀 Quickstart
 
-Download and run the latest release from the [Releases](https://github.com/poimenov/PCRadio/releases) page. Framework-dependent builds require the [.NET 10.0 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0); use a self-contained build if you don't have the runtime installed.
+Download and run the latest release from the [Releases](https://github.com/poimenov/PCRadio/releases) page. Framework-dependent builds require the [.NET 11.0 Runtime](https://dotnet.microsoft.com/download/dotnet/11.0); use a self-contained build if you don't have the runtime installed.
 
 ## 💻 Run from source code
 
